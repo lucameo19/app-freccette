@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freccette segnapunti</title>
-<meta name="claude:search" content="Segnapunti per freccette da usare con un bersaglio vero: tocchi il settore colpito sul bersaglio disegnato, usi il tastierino o lasci che la videocamera del telefono riconosca le freccette, e l'app calcola punteggi, sballi, medie e chiusure suggerite. Modalità 501/301, Cricket, Giro dell'orologio e Sfida a punteggio, da soli, in più giocatori o contro il computer. Aspetto da pub, bersaglio nero, crema, rosso e verde.">
+<meta name="claude:search" content="Segnapunti per freccette da usare con un bersaglio vero: tocchi il settore colpito sul bersaglio disegnato, usi il tastierino o lasci che la videocamera del telefono riconosca le freccette, anche mandando i tiri a un PC che mostra la partita, e l'app calcola punteggi, sballi, medie e chiusure suggerite. Modalità 501/301, Cricket, Giro dell'orologio e Sfida a punteggio, da soli, in più giocatori o contro il computer. Aspetto da pub, bersaglio nero, crema, rosso e verde.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -117,6 +117,18 @@ table.cr{border-collapse:collapse;width:100%;font-family:"Barlow Condensed",sans
 .rng{display:flex;align-items:center;gap:10px;min-height:44px}
 .rng input{width:140px;min-height:0;padding:0}
 #camWrap{margin-bottom:12px}
+.remote{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:var(--panel2)}
+.remote .rt{margin:0 0 6px;font-size:15px;color:var(--mute)}
+.remote .row{margin-top:6px}
+.remote .row>*{flex:1 1 180px}
+#joinCode{text-transform:uppercase;letter-spacing:.15em;font-weight:600}
+.remtop{display:flex;align-items:center;gap:10px}
+#remState{flex:1;font:600 19px "Barlow Condensed",sans-serif;color:var(--mute)}
+#remState.ok{color:var(--green)}
+#remCode{font:700 clamp(48px,9vw,72px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.12em;color:var(--cream);text-align:center;margin-top:6px}
+#remMsg{color:var(--mute);font-size:15px;margin-top:6px;min-height:22px}
+.is-host .cam,.is-host .camst,.is-host .camctl,.is-host #dbgL,.is-host .rng,.is-host .note{display:none}
+.remote-cam .side,.remote-cam #turn,.remote-cam #last,.remote-cam .tabs,.remote-cam #boardWrap,.remote-cam .acts,.remote-cam #cpuMsg,.remote-cam .note{display:none!important}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.card,.slot{transition:background .2s,border-color .2s}}
 </style>
@@ -138,6 +150,23 @@ table.cr{border-collapse:collapse;width:100%;font-family:"Barlow Condensed",sans
       <button id="tCam" aria-pressed="false">Videocamera</button>
     </div>
     <div id="camWrap" hidden>
+      <div class="remote">
+        <div id="remIdle">
+          <p class="rt">Gioca guardando il PC: il telefono fa da videocamera e manda i tiri al PC.</p>
+          <div class="row">
+            <button id="hostBtn">Questo è il PC: mostra il codice</button>
+          </div>
+          <div class="row">
+            <input id="joinCode" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="Codice del PC" aria-label="Codice del PC">
+            <button id="joinBtn">Questo è il telefono: collega</button>
+          </div>
+        </div>
+        <div id="remOn" hidden>
+          <div class="remtop"><span id="remState"></span><button id="remStop">Scollega</button></div>
+          <div id="remCode" class="num"></div>
+        </div>
+        <div id="remMsg"></div>
+      </div>
       <div class="cam"><video id="vid" playsinline muted autoplay></video><canvas id="ov2"></canvas></div>
       <div class="camst"><div id="camMsg">Premi Avvia videocamera e punta il telefono sul bersaglio.</div><div class="camlast num" id="camLast"></div></div>
       <div class="camctl">
@@ -147,7 +176,7 @@ table.cr{border-collapse:collapse;width:100%;font-family:"Barlow Condensed",sans
       </div>
       <div class="camopt">
         <label class="chk"><input type="checkbox" id="voice"> Annuncia a voce</label>
-        <label class="chk"><input type="checkbox" id="dbg"> Mostra differenze</label>
+        <label class="chk" id="dbgL"><input type="checkbox" id="dbg"> Mostra differenze</label>
         <label class="rng">Sensibilità <input type="range" id="sens" min="1" max="10" step="1"></label>
       </div>
       <p class="note">Se la videocamera sbaglia: Annulla, poi tocca il punto giusto sul bersaglio qui sotto.</p>
@@ -522,7 +551,7 @@ const render=()=>{
   $('#play').hidden=screen!=='play';$('#setup').hidden=screen!=='setup';
   if(screen==='setup'){renderSetup();$('#ov').hidden=true}
   else if(game)renderPlay();
-  save();schedule();
+  save();schedule();remState();
 };
 
 /* ---------- impostazioni ---------- */
@@ -742,9 +771,14 @@ const tick=()=>{
   if(r.total<minD){cam.ref=g;if(cam.dbg)drawOv();return}
   cam.ref=g;
   if(r.total>maxD){cam.base=g;camMsg('Cambiamento grande ignorato (qualcuno davanti o luce cambiata).');drawOv();return}
-  if(!game||game.over||P().cpu){drawOv();return}
+  const remote=rem.role==='cam';
+  if(remote?!(rem.conn?.open&&rem.human):(!game||game.over||P().cpu)){drawOv();return}
   const s=vid.videoWidth/cam.w,[tx,ty]=tipOf(r.best),vx=(tx+.5)*s,vy=(ty+.5)*s,[bx,by]=ap(cam.H,vx,vy);
   const dart=hitAt(bx,by);dart.cam=1;cam.tip=[vx,vy];
+  if(remote){
+    rem.conn.send({t:'dart',n:dart.n,m:dart.m,x:dart.x,y:dart.y});
+    $('#camLast').textContent=lab(dart);camMsg(`${lab(dart)} · inviato al PC`);drawOv();return;
+  }
   throwDart(dart);
   $('#camLast').textContent=lab(dart);say(spoken(dart));
   if(!game.turn.length||game.over){cam.takeout=true;camMsg(`${lab(dart)} · turno finito: togli le freccette.`)}
@@ -783,6 +817,116 @@ $('#dbg').onchange=e=>{cam.dbg=e.target.checked;drawOv()};
 $('#sens').oninput=e=>{cam.sens=+e.target.value;saveCam()};
 $('#tCam').onclick=()=>{inMode='cam';render();renderCam()};
 renderCam();
+
+/* ---------- telefono + PC ---------- */
+const rem={role:null,peer:null,conn:null,code:'',human:false,tid:-1,last:'',name:'',tries:0,retryT:null};
+const qs=new URLSearchParams(location.search);
+const peerOpts=()=>qs.get('peerhost')?{host:qs.get('peerhost'),port:+qs.get('peerport')||9000,path:'/',secure:false}:{};
+const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const remMsg=t=>{$('#remMsg').textContent=t};
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const tidOf=()=>game?game.ps.reduce((s,p)=>s+p.turns,0):0;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
+const remState=()=>{
+  if(rem.role!=='host'||!rem.conn?.open)return;
+  const p=game&&P(),st={t:'state',human:!!(game&&!game.over&&!p.cpu),name:p?p.name:'',over:!!game?.over,tid:tidOf()};
+  const k=JSON.stringify(st);if(k===rem.last)return;rem.last=k;rem.conn.send(st);
+};
+const remStop=()=>{
+  clearTimeout(rem.retryT);rem.role=null;try{rem.conn?.close();rem.peer?.destroy()}catch(e){}
+  rem.conn=rem.peer=null;rem.human=false;rem.tid=-1;remMsg('');renderRem();
+};
+const host=async()=>{
+  try{await loadPeer()}catch(e){remMsg('Non riesco a caricare il collegamento: serve internet.');return}
+  clearTimeout(rem.retryT);try{rem.peer?.destroy()}catch(e){}
+  let code=ls('freccette.code');
+  if(!code){code=Array.from({length:5},()=>AL[Math.floor(Math.random()*AL.length)]).join('');ls('freccette.code',code)}
+  if(cam.stream)camStop();
+  rem.role='host';rem.code=code;rem.conn=null;
+  const peer=rem.peer=new Peer('frc-'+code,peerOpts());
+  remMsg('Preparo il codice…');renderRem();
+  peer.on('open',()=>{rem.tries=0;remMsg('Sul telefono apri Videocamera e scrivi questo codice.');renderRem()});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){
+      /* dopo un ricaricamento il server tiene il vecchio codice per qualche secondo */
+      if(++rem.tries>4){ls('freccette.code',null);rem.tries=0}
+      remMsg('Riprovo a preparare il codice…');rem.retryT=setTimeout(()=>{if(rem.role==='host')host()},3000);
+    }else if(e.type==='network'||e.type==='server-error')remMsg('Collegamento al server perso, riprovo…');
+  });
+  peer.on('disconnected',()=>setTimeout(()=>{if(rem.peer===peer&&!peer.destroyed)peer.reconnect()},2000));
+  peer.on('connection',c=>{
+    try{rem.conn?.close()}catch(e){}
+    rem.conn=c;
+    c.on('open',()=>{rem.last='';remState();remMsg('Telefono collegato: gioca!');renderRem()});
+    c.on('data',onHostData);
+    c.on('close',()=>{if(rem.conn===c){rem.conn=null;remMsg('Telefono scollegato: aspetto che si ricolleghi.');renderRem()}});
+  });
+};
+const onHostData=m=>{
+  if(!m||m.t!=='dart'||!game||game.over||P().cpu)return;
+  const d={n:Math.round(+m.n),m:Math.round(+m.m),cam:1};
+  if(!(d.n===0||d.n===25||(d.n>=1&&d.n<=20))||!(d.m>=0&&d.m<=3)||(d.n===25&&d.m>2))return;
+  if(isFinite(+m.x)&&isFinite(+m.y)){d.x=+m.x;d.y=+m.y}
+  throwDart(d);$('#camLast').textContent=lab(d);say(spoken(d));
+  try{rem.conn?.send({t:'ack',label:lab(d)})}catch(e){}
+};
+const join=async()=>{
+  const code=$('#joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<4){remMsg('Scrivi il codice che vedi sul PC.');return}
+  try{await loadPeer()}catch(e){remMsg('Non riesco a caricare il collegamento: serve internet.');return}
+  ls('freccette.join',code);clearTimeout(rem.retryT);
+  if(rem.role==='host')remStop();
+  rem.role='cam';rem.code=code;rem.tid=-1;rem.human=false;
+  if(!rem.peer||rem.peer.destroyed){
+    const peer=rem.peer=new Peer(undefined,peerOpts());
+    peer.on('error',e=>{
+      if(e.type==='peer-unavailable'){remMsg('PC non trovato: controlla il codice e che sul PC sia aperta la scheda Videocamera col codice. Riprovo…');retry()}
+      else if(e.type==='network'||e.type==='server-error'){remMsg('Collegamento perso, riprovo…');retry()}
+    });
+    peer.on('disconnected',()=>setTimeout(()=>{if(rem.peer===peer&&!peer.destroyed)peer.reconnect()},2000));
+    remMsg('Collegamento…');renderRem();
+    await new Promise(r=>peer.open?r():peer.on('open',r));
+  }
+  connect();
+};
+const retry=()=>{clearTimeout(rem.retryT);if(rem.role==='cam')rem.retryT=setTimeout(connect,3000)};
+const connect=()=>{
+  if(rem.role!=='cam'||!rem.peer)return;
+  try{rem.conn?.close()}catch(e){}
+  if(rem.peer.destroyed||!rem.peer.open){remMsg('In attesa della rete…');retry();return}
+  const c=rem.conn=rem.peer.connect('frc-'+rem.code,{reliable:true});
+  if(!c){retry();return}
+  remMsg('Collegamento al PC…');renderRem();
+  c.on('open',()=>{remMsg('Collegato al PC.');renderRem();if(!cam.stream)camStart()});
+  c.on('data',onCamData);
+  c.on('close',()=>{if(rem.conn===c){rem.conn=null;rem.human=false;remMsg('PC scollegato, riprovo…');renderRem();retry()}});
+};
+const onCamData=m=>{
+  if(!m)return;
+  if(m.t==='state'){
+    const tid=+m.tid||0;
+    if(rem.tid>=0&&tid>rem.tid)cam.takeout=true;
+    rem.tid=tid;rem.human=!!m.human;rem.name=String(m.name||'');
+    if(!cam.takeout&&cam.mask)camMsg(m.over?'Partita finita sul PC.':rem.human?`Tocca a ${rem.name}: tira.`:`Tocca a ${rem.name}: aspetto.`);
+    renderRem();
+  }else if(m.t==='ack')$('#camLast').textContent=String(m.label||'');
+};
+const renderRem=()=>{
+  const r=rem.role,on=!!rem.conn?.open;
+  $('#camWrap').classList.toggle('is-host',r==='host');
+  document.body.classList.toggle('remote-cam',r==='cam');
+  $('#remIdle').hidden=!!r;$('#remOn').hidden=!r;
+  $('#remCode').textContent=r==='host'?rem.code:'';
+  $('#remCode').hidden=r!=='host';
+  $('#remState').textContent=r==='host'?(on?'Telefono collegato':'In attesa del telefono'):r==='cam'?(on?`Collegato al PC ${rem.code}`:'Non collegato'):'';
+  $('#remState').className=on?'ok':'';
+  if(!$('#joinCode').value)$('#joinCode').value=ls('freccette.join')||'';
+};
+$('#hostBtn').onclick=host;
+$('#joinBtn').onclick=join;
+$('#remStop').onclick=remStop;
+$('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
+renderRem();
 
 /* ---------- salvataggio e avvio ---------- */
 const state=()=>({cfg,game,hist,screen,inMode});

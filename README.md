@@ -14,6 +14,14 @@ Segnapunti per freccette da usare con un bersaglio vero, su telefono o computer.
 
 Se sbaglia: *Annulla* e tocca il punto giusto sul bersaglio disegnato. La videocamera funziona solo da un indirizzo `https://` (per esempio GitHub Pages), non dentro claude.ai.
 
+## Telefono come videocamera, PC come schermo
+
+1. Sul PC apri la scheda *Videocamera* e premi **Questo è il PC: mostra il codice**.
+2. Sul telefono apri la scheda *Videocamera*, scrivi il codice e premi **Questo è il telefono: collega**.
+3. Fai la taratura sul telefono e gioca guardando il PC: i tiri letti dal telefono arrivano sul PC, che tiene la partita (anche contro la CPU).
+
+Il collegamento usa [PeerJS](https://peerjs.com) (incluso in `peerjs.min.js`, licenza MIT) e il suo server pubblico gratuito per mettere in contatto i due dispositivi. Telefono e PC devono essere online; passano solo i tiri, non il video.
+
 ## Avvio in locale
 
 È un solo file: apri `index.html` nel browser. Per la videocamera serve `https://` oppure `http://localhost`:
