@@ -9,7 +9,7 @@ Segnapunti per freccette da usare con un bersaglio vero, su telefono o computer.
 ## Videocamera (prototipo)
 
 1. Metti il telefono fermo davanti al bersaglio e apri la scheda *Videocamera*.
-2. Taratura: tocca i 4 punti in cui il centro dei settori 20, 6, 3 e 11 incontra il bordo esterno della doppia.
+2. Taratura automatica: l'app trova da sola il bersaglio (anelli rossi e verdi, con il 20 in alto) e la rifà se il telefono si sposta. Se non ci riesce c'è la *Taratura manuale*: tocchi i 4 punti in cui il centro dei settori 20, 6, 3 e 11 incontra il bordo esterno della doppia.
 3. Tira: l'app confronta i fotogrammi, trova la freccetta nuova e la segna. A fine turno aspetta che il bersaglio torni vuoto.
 
 Se sbaglia: *Annulla* e tocca il punto giusto sul bersaglio disegnato. La videocamera funziona solo da un indirizzo `https://` (per esempio GitHub Pages), non dentro claude.ai.
