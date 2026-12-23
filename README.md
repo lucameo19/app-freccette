@@ -3,7 +3,7 @@
 Segnapunti per freccette da usare con un bersaglio vero, su telefono o computer.
 
 - **Modalità:** 501 / 301 / 701 (con chiusura su doppia e suggerimenti di chiusura), Cricket, Giro dell'orologio, Sfida a punteggio.
-- **Giocatori:** da 1 a 8, umani e CPU (Principiante, Medio, Esperto).
+- **Giocatori:** da 1 a 8, umani e CPU (Facile, Medio, Difficile, Professionista).
 - **Inserimento dei tiri:** tocco sul bersaglio disegnato, tastierino, totale del turno, oppure **videocamera** (prototipo).
 
 ## Videocamera (prototipo)
@@ -16,9 +16,9 @@ Se sbaglia: *Annulla* e tocca il punto giusto sul bersaglio disegnato. La videoc
 
 ## Telefono come videocamera, PC come schermo
 
-1. Sul PC apri la scheda *Videocamera* e premi **Questo è il PC: mostra il codice**.
-2. Sul telefono apri la scheda *Videocamera*, scrivi il codice e premi **Questo è il telefono: collega**.
-3. Fai la taratura sul telefono e gioca guardando il PC: i tiri letti dal telefono arrivano sul PC, che tiene la partita (anche contro la CPU).
+1. Sul PC apri la scheda *Videocamera* e premi **Mostra il codice**.
+2. Sul telefono apri la scheda *Videocamera*, scrivi il codice e premi **Collega**. Puoi collegare anche un secondo telefono: le due letture vengono unite.
+3. La taratura sul telefono parte da sola; gioca guardando il PC: i tiri letti dal telefono arrivano sul PC, che tiene la partita (anche contro la CPU).
 
 Il collegamento usa [PeerJS](https://peerjs.com) (incluso in `peerjs.min.js`, licenza MIT) e il suo server pubblico gratuito per mettere in contatto i due dispositivi. Telefono e PC devono essere online; passano solo i tiri, non il video.
 
