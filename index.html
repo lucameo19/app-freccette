@@ -312,10 +312,78 @@ body:has(#ov:not([hidden])) :is(.play,.top){visibility:hidden}
 @keyframes shock{0%{opacity:.9;r:4px;stroke-width:12px}100%{opacity:0;r:150px;stroke-width:.5px}}
 @keyframes flash{0%{opacity:.75}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#fx.show span,button,.modes button{animation:none;transition:none}#fx.show span{font-stretch:110%}}
+/* luce e profondita' */
+#beam{position:absolute;left:0;top:0;width:0;height:0}
+#beam b{position:absolute;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 9deg,transparent 9deg 36deg);-webkit-mask:radial-gradient(#000,transparent 46%);mask:radial-gradient(#000,transparent 46%)}
+body[data-screen=setup] #beam{display:none}
+#board .fc2{fill:var(--f2);transition:fill .5s}
+#board .led{fill:var(--f2);opacity:.75;transition:fill .3s}
+#board .led.got{fill:#fff;opacity:1}
+#board .led.want{fill:var(--aim);opacity:1}
+#board text.want{fill:var(--aim)}
+#board text.got{fill:var(--f2)}
+#board .pop{fill:#fff;stroke:#0d0f13;stroke-width:7px;paint-order:stroke;stroke-linejoin:round;opacity:0}
+#sparks{position:fixed;inset:0;z-index:19;pointer-events:none}
+#fx.show{z-index:21}
+#meBig,.opp .n,#fx:not(.s180):not(.bust) span,.ov h1{--x:color-mix(in srgb,var(--c,var(--f)) 48%,#05060a);text-shadow:.008em .008em var(--x),.016em .016em var(--x),.024em .024em var(--x),.032em .032em var(--x),.04em .04em var(--x)}
+#fx.hot span{color:var(--aim)}
+#bigW{position:relative}
+#delta{position:absolute;right:0;top:-1.1em;font-size:clamp(24px,3vw,44px);font-weight:900;line-height:1;color:var(--aim);opacity:0;pointer-events:none}
+#trend{margin:0 0 auto;padding-top:8px}
+.tl{font-size:15px;color:var(--mute);margin-bottom:8px}
+.tb{display:flex;align-items:flex-end;gap:4px;height:clamp(60px,15dvh,130px)}
+.tb i{flex:1;max-width:44px;height:calc(22px + (100% - 22px)*var(--h));background:var(--soft2);display:flex;justify-content:center;border-radius:3px 3px 0 0;font-style:normal}
+.tb i b{font-size:14px;line-height:22px}
+.tb i.now{background:#fff;color:var(--ink)}
+.tb i.ton{background:var(--aim);color:var(--ink)}
+.slot:not(.f):not(.sum){box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+.slot.f{box-shadow:0 4px 0 rgba(5,6,10,.35)}
+.slot.m3{background:var(--aim);color:var(--ink)}
+.slot.m2{background:var(--ink);color:#fff}
+.slot.bust{background:var(--ink);color:#fff}
+.opp{background:linear-gradient(200deg,var(--c2),var(--c) 46%)}
+.hbtn{display:flex;gap:6px;justify-self:end}
+#muteBtn,#muteBtn[aria-pressed=true]{background:var(--soft);color:inherit;min-height:44px;width:46px;padding:0;display:grid;place-items:center}
+/* videocamera */
+.lock{position:absolute;left:12px;top:12px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;padding:8px 14px;border-radius:4px}
+.lock:empty{display:none}
+.found .lock{background:var(--aim);color:var(--ink)}
+.scan{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.scan i{position:absolute;left:0;right:0;height:28%;top:-28%;background:linear-gradient(transparent,rgba(255,229,0,.5));border-bottom:3px solid var(--aim)}
+.found .scan{display:none}
+.pair{display:flex;gap:18px;align-items:center;margin-top:12px}
+#qr{flex:none;width:min(190px,34%)}
+#qr:empty{display:none}
+#qr svg{display:block;width:100%;border-radius:4px}
+#qrT{margin:0;font-weight:600}
+#remCode{margin:0 0 10px;font-size:clamp(36px,5vw,68px)}
+.linked #qr,.linked #qrT{display:none}
+.linked .pair{margin:4px 0 8px}
+.linked #remCode{font-size:22px;margin:0}
+.linked #remCode::before{content:"Codice ";font-weight:500;letter-spacing:0;font-size:16px}
+.linked #remMsg{display:none}
+.camdots span.seek{background:var(--ink);color:#fff}
+.play.cam-on #inPanel:has(.linked) #boardWrap{width:min(100%,calc(100dvh - var(--hd) - 200px))}
+@media(max-width:899px){#trend,#newBtn span{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  #beam b{animation:turn 90s linear infinite}
+  #delta.go{animation:dl 1.1s cubic-bezier(.1,.8,.3,1)}
+  #board .pop{animation:popn 1s .24s cubic-bezier(.1,.8,.3,1) both}
+  #board .led.got{animation:led .5s .22s 3}
+  #board .led.want{animation:aim 1.1s ease-in-out infinite}
+  .scan i{animation:scan 1.8s ease-in-out infinite}
+  .tb i{animation:grow .5s cubic-bezier(.2,1.2,.4,1);transform-origin:bottom}
+}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes dl{0%{opacity:0;transform:translateY(60%) scale(.6)}20%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-50%)}}
+@keyframes popn{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:translateY(-14px) scale(1.15)}70%{opacity:1;transform:translateY(-24px)}100%{opacity:0;transform:translateY(-44px)}}
+@keyframes led{50%{opacity:.2}}
+@keyframes scan{to{top:100%}}
+@keyframes grow{from{transform:scaleY(.2)}}
 </style>
 </head>
 <body>
-<div id="field" aria-hidden="true"><i id="base"></i><i id="wave"></i><svg id="rays"></svg></div>
+<div id="field" aria-hidden="true"><i id="base"></i><i id="wave"></i><div id="beam"><b></b></div><svg id="rays"></svg></div>
 <header class="top">
   <div class="brand"><svg width="30" height="30" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="8.6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle r="3.2" fill="currentColor"/></svg><span class="info" id="info"></span></div>
   <div class="tabs" role="group" aria-label="Come segni i tiri">
@@ -323,13 +391,14 @@ body:has(#ov:not([hidden])) :is(.play,.top){visibility:hidden}
     <button id="tPad" aria-pressed="false">Tastierino</button>
     <button id="tCam" aria-pressed="false">Videocamera</button>
   </div>
-  <button id="newBtn">Nuova partita</button>
+  <div class="hbtn"><button id="muteBtn" aria-label="Suoni"></button><button id="newBtn" aria-label="Nuova partita">Nuova<span> partita</span></button></div>
 </header>
 
 <main id="play" class="play">
   <section class="me" id="me">
+    <div id="trend"></div>
     <div class="who" id="who"></div>
-    <div id="meBig"></div>
+    <div id="bigW"><div id="meBig"></div><b id="delta" aria-hidden="true"></b></div>
     <div id="meSt"></div>
     <div class="turn" id="turn"></div>
     <div class="hint" id="ck"></div>
@@ -342,13 +411,13 @@ body:has(#ov:not([hidden])) :is(.play,.top){visibility:hidden}
         <div class="opts3">
           <div class="opt">
             <b>Solo questo dispositivo</b>
-            <span>Il telefono guarda il bersaglio e la partita si gioca su questo schermo. La taratura è automatica: tieni il 20 in alto.</span>
+            <span>Il telefono guarda il bersaglio e la partita si gioca su questo schermo. Trova il bersaglio da sola: tieni il 20 in alto.</span>
             <button id="localBtn" class="primary">Avvia videocamera</button>
           </div>
           <div class="opt">
             <b>Questo è il PC</b>
-            <span>Il PC mostra la partita. Uno o due telefoni fanno da videocamera.</span>
-            <button id="hostBtn">Mostra il codice</button>
+            <span>Il PC mostra la partita. Inquadri un codice con il telefono e si collega da solo.</span>
+            <button id="hostBtn">Collega il telefono</button>
           </div>
           <div class="opt">
             <b>Questo è un telefono-videocamera</b>
@@ -363,29 +432,29 @@ body:has(#ov:not([hidden])) :is(.play,.top){visibility:hidden}
       <div class="remote" id="remBox" hidden>
         <div id="remOn" hidden>
           <div class="remtop"><span id="remState"></span><button id="remStop">Scollega</button></div>
-          <div id="remCode" class="num"></div>
+          <div class="pair"><div id="qr"></div><div><div id="remCode" class="num"></div><p id="qrT">Inquadra il quadrato con la fotocamera del telefono: l'app si apre e si collega da sola.</p></div></div>
           <div class="camdots" id="camDots"></div>
         </div>
         <div id="remMsg"></div>
       </div>
-      <div class="cam"><video id="vid" playsinline muted autoplay></video><canvas id="ov2"></canvas></div>
+      <div class="cam"><video id="vid" playsinline muted autoplay></video><canvas id="ov2"></canvas><div class="scan" aria-hidden="true"><i></i></div><div class="lock" id="lock"></div></div>
       <div class="camst"><div id="camMsg">Punta il telefono sul bersaglio.</div><div class="camlast num" id="camLast"></div></div>
       <div class="camctl">
         <button id="camStart">Ferma videocamera</button>
-        <button id="calib">Rifai taratura</button>
-        <button id="bgReset">Bersaglio vuoto</button>
       </div>
       <details class="adv"><summary>Impostazioni videocamera</summary>
       <div class="camopt">
         <label class="chk"><input type="checkbox" id="voice"> Annuncia a voce</label>
         <label class="chk" id="dbgL"><input type="checkbox" id="dbg"> Mostra differenze</label>
         <label class="rng">Sensibilità <input type="range" id="sens" min="1" max="10" step="1"></label>
-        <button id="calibM">Taratura manuale</button>
+        <button id="calib">Cerca di nuovo il bersaglio</button>
+        <button id="bgReset">Il bersaglio è vuoto</button>
+        <button id="calibM">Taratura a mano</button>
       </div>
       <p class="note">Se la videocamera sbaglia: Annulla, poi tocca il punto giusto sul bersaglio qui sotto.</p>
       </details>
     </div>
-    <div id="boardWrap"><svg id="board" viewBox="-204 -204 408 408" role="img" aria-label="Bersaglio: tocca il settore colpito"></svg></div>
+    <div id="boardWrap"><svg id="board" viewBox="-215 -215 430 430" role="img" aria-label="Bersaglio: tocca il settore colpito"></svg></div>
     <div class="pad" id="pad" hidden>
       <div class="mods">
         <button data-mult="1" aria-pressed="true">Singolo</button>
@@ -437,6 +506,7 @@ body:has(#ov:not([hidden])) :is(.play,.top){visibility:hidden}
   <div class="gobar"><div id="sum"></div><button class="primary" id="go">Inizia partita</button></div>
 </section>
 
+<canvas id="sparks" hidden aria-hidden="true"></canvas>
 <div id="fx" aria-live="polite"><span></span></div>
 <div class="ov" id="ov" hidden><div class="box" id="ovBox"></div></div>
 
@@ -524,17 +594,67 @@ const newGame=(c,first=0)=>{
 const P=()=>game.ps[game.cur];
 const fx=(t,k='')=>{const e=document.getElementById('fx');if(!e)return;e.className='';e.firstChild.textContent=t;void e.offsetWidth;e.className='show '+k};
 /* ogni giocatore ha il suo colore: testo bianco leggibile su tutti */
-const COL=['#de2f18','#2340f5','#008052','#cf1a74','#00778f','#7436ea','#a35a00','#3d4654'];
+const COL=['#d92a12','#1f3df2','#007d4f','#cc1470','#00748c','#7030e8','#a05600','#3d4654'];
+const COL2=['#ff9a1f','#1fc4ff','#3be27a','#ff86c0','#3df0dc','#d583ff','#ffcb3d','#a9bdd3'];
+const col2=c=>COL2[COL.indexOf(c)]||'#fff';
 let fresh=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* suoni sintetizzati: nessun file da scaricare */
+let actx=null,mute=false;
+try{mute=localStorage.getItem('freccette.mute')==='1'}catch(e){}
+const audio=()=>{if(mute)return null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx.state==='running'?actx:null}catch(e){return null}};
+const tone=(f,at,len,v,type='triangle',f2)=>{const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g).connect(a.destination);o.start(t);o.stop(t+len+.02)};
+const noise=(at,len,v,f,f2)=>{const a=audio();if(!a)return;const n=Math.ceil(a.sampleRate*len),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+at;s.buffer=b;q.type='bandpass';q.frequency.setValueAtTime(f,t);if(f2)q.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.value=v;s.connect(q).connect(g).connect(a.destination);s.start(t)};
+const snd=(k,d)=>{
+  if(k==='dart'){
+    noise(.2,.09,.9,900,300);tone(150,.2,.13,.5,'sine',60);
+    if(!d.n)tone(140,.24,.22,.12,'square',80);
+    else if(d.n===25)[784,1047,1319,1568].slice(0,d.m*2).forEach((f,i)=>tone(f,.26+i*.07,.35,.2));
+    else if(d.m>1)[659,880,1175].slice(0,d.m).forEach((f,i)=>tone(f,.26+i*.075,.3,.2));
+  }else if(k==='turn')noise(.3,.4,.22,300,2400);
+  else if(k==='big')[523,659,784,1047,1319].forEach((f,i)=>{tone(f,.35+i*.09,.5,.17);tone(f/2,.35+i*.09,.4,.1,'sawtooth')});
+  else if(k==='bust')[330,262,196].forEach((f,i)=>tone(f,.3+i*.15,.3,.2,'sawtooth',f*.8));
+  else if(k==='win')[523,523,523,698,880,1047].forEach((f,i)=>{const at=.35+[0,.13,.26,.4,.62,.84][i];tone(f,at,i>4?1.1:.3,.2);tone(f*1.5,at,i>4?1.1:.25,.08);tone(f/2,at,.3,.12,'sawtooth')});
+  else if(k==='lock'){tone(880,0,.12,.18);tone(1320,.1,.22,.18)}
+};
+addEventListener('pointerdown',()=>audio(),{passive:true});
+/* particelle su un'unica tela, attiva solo quando serve */
+let bits=[],pRaf=0;
+const pStep=()=>{
+  const c=$('#sparks'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  bits=bits.filter(b=>b.wait>0||(b.life-=b.dec)>0&&b.y<innerHeight+40);
+  for(const b of bits){
+    if(b.wait-->0)continue;
+    b.vx*=b.drag;b.vy=b.vy*b.drag+b.g;b.x+=b.vx;b.y+=b.vy;b.a+=b.va;
+    x.save();x.globalAlpha=Math.min(1,b.life*2);x.fillStyle=b.c;x.translate(b.x,b.y);x.rotate(b.a);
+    if(b.k)x.fillRect(-b.s/2,-b.s*.3*Math.abs(Math.cos(b.a*2)),b.s,b.s*.6*Math.abs(Math.cos(b.a*2))+1);else{x.rotate(-b.a+Math.atan2(b.vy,b.vx));x.fillRect(-b.s*2,-b.s*.3,b.s*4,b.s*.6)}
+    x.restore();
+  }
+  if(bits.length)pRaf=requestAnimationFrame(pStep);else{pRaf=0;c.hidden=true}
+};
+const pGo=()=>{const c=$('#sparks');c.hidden=false;if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}if(!pRaf)pRaf=requestAnimationFrame(pStep)};
+const burst=(x,y,n,cols)=>{if(calm.matches)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=3+Math.random()*9;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.12,drag:.94,life:1,dec:.022+Math.random()*.02,s:3+Math.random()*4,c:cols[i%cols.length],a:0,va:0,wait:13})}pGo()};
+const confetti=n=>{if(calm.matches)return;const cols=[...COL2.slice(0,6),'#ffe500','#fff'];for(let i=0;i<n;i++){const l=i%2;bits.push({x:l?-10:innerWidth+10,y:innerHeight*(.55+Math.random()*.4),vx:(l?1:-1)*(5+Math.random()*innerWidth/75),vy:-(9+Math.random()*innerHeight/52),g:.33,drag:.985,life:1.6,dec:.008,s:9+Math.random()*9,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.3,k:1,wait:20+Math.random()*25})}pGo()};
+const hitFx=d=>{
+  snd('dart',d);
+  let x=d.x,y=d.y;if(x==null){if(!d.n)return;[x,y]=aimPt(d.n,d.m)}
+  if(!d.n||$('#boardWrap').hidden||!brd)return;
+  const k=brd/VB,big=d.m>1;
+  burst(ctr[0]+x*k,ctr[1]+y*k,big?34+d.m*10:10,['#fff','#ffe500',COL2[game.cur%8]]);
+  if(big&&!calm.matches)$('#boardWrap').animate([{transform:'none'},{transform:'translate(5px,4px) rotate(.5deg)'},{transform:'translate(-4px,-2px) rotate(-.35deg)'},{transform:'translate(2px,1px)'},{transform:'none'}],{duration:300,delay:210});
+};
 
 const record=()=>{
   const p=P(),c=game.c;
   let sum=game.turn.reduce((s,d)=>s+val(d),0);
   if(c.mode==='x01'){sum=game.bust?0:game.ts-p.score;p.scored+=sum}
-  p.best=Math.max(p.best,sum);p.turns++;
+  p.best=Math.max(p.best,sum);p.turns++;(p.log=p.log||[]).push(game.bust?0:sum);if(p.log.length>10)p.log.shift();
   if(c.mode==='x01'&&game.bust)fx('Sballato','bust long');
   else if(sum===180)fx('180','s180 long');
-  else if((c.mode==='x01'||c.mode==='score')&&!game.over)fx(sum);
+  else if((c.mode==='x01'||c.mode==='score')&&!game.over)fx(sum,sum>=100?'hot long':'');
+  if(c.mode==='x01'&&game.bust)snd('bust');
+  else if((c.mode==='x01'||c.mode==='score')&&sum>=100&&game.turn.length===3){snd('big');confetti(sum===180?170:70)}
+  else if(!game.over&&game.ps.length>1)snd('turn');
   game.last={pi:game.cur,darts:game.turn,sum,bust:game.bust};
   game.turn=[];game.bust=false;
 };
@@ -552,7 +672,7 @@ const endTurn=()=>{
   }
   game.ts=P().score;
 };
-const win=()=>{game.over=true;game.win=game.cur};
+const win=()=>{snd('win');confetti(220);game.over=true;game.win=game.cur};
 
 const applyDart=d=>{
   const p=P(),c=game.c;
@@ -587,7 +707,7 @@ const applyDart=d=>{
 const snap=()=>{hist.push(JSON.stringify(game));if(hist.length>400)hist.shift()};
 const throwDart=d=>{
   if(!game||game.over)return;
-  snap();fresh=d;
+  snap();fresh=d;hitFx(d);
   if(applyDart(d))endTurn();
   render();
 };
@@ -652,26 +772,33 @@ const sector=(r1,r2,a0,a1)=>{
   const [x1,y1]=pt(r1,a0),[x2,y2]=pt(r2,a0),[x3,y3]=pt(r2,a1),[x4,y4]=pt(r1,a1);
   return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}A${r2} ${r2} 0 0 1 ${x3.toFixed(2)} ${y3.toFixed(2)}L${x4.toFixed(2)} ${y4.toFixed(2)}A${r1} ${r1} 0 0 0 ${x1.toFixed(2)} ${y1.toFixed(2)}Z`;
 };
+const VB=430;
 const drawBoard=()=>{
   let s=`<defs>
+    <radialGradient id="wood" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="170"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#f5efe0"/><stop offset="1" stop-color="#ddd3bd"/></radialGradient>
+    <radialGradient id="coal" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="170"><stop offset="0" stop-color="#2a2d35"/><stop offset=".6" stop-color="#15171c"/><stop offset="1" stop-color="#090a0d"/></radialGradient>
+    <linearGradient id="wire" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b4bac5"/><stop offset="1" stop-color="#6d7480"/></linearGradient>
     <radialGradient id="rim"><stop offset=".84" stop-color="#0d0f13"/><stop offset=".965" stop-color="#1b1e25"/><stop offset=".985" stop-color="#5a606b"/><stop offset="1" stop-color="#15171c"/></radialGradient>
     <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
     <radialGradient id="cast"><stop offset=".7" stop-color="#05060a" stop-opacity=".5"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></radialGradient>
     <linearGradient id="brl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset=".5" stop-color="#8b919b"/><stop offset="1" stop-color="#363b44"/></linearGradient>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
-  <circle cx="8" cy="16" r="236" fill="url(#cast)" pointer-events="none"/><circle r="203" fill="url(#rim)"/>`;
+  <circle cx="8" cy="16" r="236" fill="url(#cast)" pointer-events="none"/><circle r="214" fill="#0a0b0f"/><circle r="203" fill="url(#rim)"/><g id="leds">`;
+  ORDER.forEach((n,i)=>{s+=`<path class="led" data-n="${n}" d="${sector(205.5,211.5,i*18-8,i*18+8)}"/>`});
+  s+='</g>';
   ORDER.forEach((n,i)=>{
     const a0=i*18-9,a1=i*18+9,dark=i%2===0;
-    const sc=dark?'fill="#14161b"':'fill="#f4f0e6"',cc=dark?'class="seg fc"':'class="seg" fill="#2a2e36"';
+    const sc=dark?'fill="url(#coal)"':'fill="url(#wood)"',cc=dark?'class="seg fc"':'class="seg fc2"';
     s+=`<path class="seg" d="${sector(R.bo,R.ti,a0,a1)}" ${sc}/><path ${cc} d="${sector(R.ti,R.to,a0,a1)}"/>`;
     s+=`<path class="seg" d="${sector(R.to,R.di,a0,a1)}" ${sc}/><path ${cc} d="${sector(R.di,R.do,a0,a1)}"/>`;
     const [tx,ty]=pt(185,i*18);
-    s+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fff" font-weight="800" font-size="20" text-anchor="middle" dominant-baseline="central" pointer-events="none">${n}</text>`;
+    s+=`<text data-n="${n}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fff" font-weight="800" font-size="20" text-anchor="middle" dominant-baseline="central" pointer-events="none">${n}</text>`;
   });
-  s+='<g fill="none" stroke="#c3c8d0" stroke-width=".9" pointer-events="none">';
+  s+='<g fill="none" stroke="url(#wire)" stroke-width="1.3" pointer-events="none">';
   [R.ti,R.to,R.di,R.do].forEach(r=>s+=`<circle r="${r}"/>`);
-  ORDER.forEach((n,i)=>{const [x1,y1]=pt(R.bo,i*18-9),[x2,y2]=pt(R.do,i*18-9);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
-  s+=`</g><circle class="seg" r="${R.bo}" fill="#f4f0e6" stroke="#c3c8d0" stroke-width=".9"/><circle class="seg fc" r="${R.bi}"/>`;
+  s+='</g><g stroke="#d3d8e0" stroke-width="1.1" pointer-events="none">';
+  ORDER.forEach((n,i)=>{const [x1,y1]=pt(R.bo,i*18-9),[x2,y2]=pt(R.do+3,i*18-9);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+  s+=`</g><circle class="seg" r="${R.bo}" fill="url(#wood)" stroke="#d3d8e0" stroke-width="1.3"/><circle class="seg fc" r="${R.bi}"/>`;
   s+=`<circle r="170" fill="url(#lit)" pointer-events="none"/><g id="marks" pointer-events="none"></g>`;
   $('#board').innerHTML=s;
   /* gli spicchi del bersaglio continuano fino ai bordi dello schermo */
@@ -681,31 +808,37 @@ const drawBoard=()=>{
   $('#rays').innerHTML=`<g id="rg">${r}</g>`;
 };
 /* ---------- campo di colore ---------- */
-let fcol=null,ctr=[50,50];
+/* centro luminoso solo dietro al bersaglio in gioco: dove c'e' testo il fondo resta pieno e leggibile */
+const lightBg=c=>{
+  const u=brd||400,at=`${ctr[0].toFixed(0)}px ${ctr[1].toFixed(0)}px`,hot=inMode==='board'&&!game?.over,k=hot?col2(c):`color-mix(in srgb,${c} 88%,${col2(c)})`;
+  return `radial-gradient(circle at ${at},${k} 0,${k} ${(u*.44).toFixed(0)}px,color-mix(in srgb,${c} ${hot?78:94}%,${col2(c)}) ${(u*.56).toFixed(0)}px,${c} ${(u*.82).toFixed(0)}px,color-mix(in srgb,${c} 58%,#05060a) ${(u*2).toFixed(0)}px)`;
+};
+let lastBg='',waveA=null;
+const relight=()=>{if(!fcol||fcol==='#f4f2ed'||waveA)return;const b=lightBg(fcol);if(b!==lastBg){lastBg=b;$('#base').style.background=b}};
+let fcol=null,ctr=[50,50],brd=0;
 const place=()=>{
   if(screen!=='play')return;
   let b=$('#board').getBoundingClientRect(),w=b.width;
   if(!w){b=$('#inPanel').getBoundingClientRect();w=Math.min(b.width,innerHeight*.8)}
-  const x=b.left+b.width/2,y=b.top+b.height/2;ctr=[x,y];
-  {const q=$('#fx').style;q.setProperty('--cx',x+'px');q.setProperty('--cy',y+'px');q.setProperty('--bw',w+'px')}
-  $('#rays').classList.toggle('noaim',inMode==='pad');
-  $('#rg').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(w/408).toFixed(4)})`);
+  const x=b.left+b.width/2,y=b.top+b.height/2;ctr=[x,y];brd=w;
+  $('#beam').style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  {const q=$('#fx').style;const out=y>innerHeight*.85||y<0;q.setProperty('--cx',(out?innerWidth/2:x)+'px');q.setProperty('--cy',(out?innerHeight/2:y)+'px');q.setProperty('--bw',w+'px')}
+  $('#rays').classList.toggle('noaim',inMode==='pad');relight();
+  $('#rg').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(w/VB).toFixed(4)})`);
 };
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
-let waveA=null;
 const flood=c=>{
   if(c===fcol)return;
   const first=fcol===null,paper=c==='#f4f2ed',[x,y]=ctr,w=$('#wave'),base=$('#base');
-  const bg=paper?c:`radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px,color-mix(in srgb,${c} 80%,#fff),${c} 42%,color-mix(in srgb,${c} 84%,#000) 100%)`;
+  const bg=paper?c:lightBg(c);
   fcol=c;
-  document.documentElement.style.setProperty('--f',paper?COL[0]:c);
+  document.documentElement.style.setProperty('--f',paper?COL[0]:c);document.documentElement.style.setProperty('--f2',col2(paper?COL[0]:c));
   document.querySelector('meta[name=theme-color]').content=c;
   if(waveA){waveA.cancel();waveA=null;base.style.background=w.style.background}
   if(first||paper||calm.matches){base.style.background=bg;return}
   w.style.background=bg;
   const far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+20;
   const a=waveA=w.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(${far}px at ${x}px ${y}px)`}],{duration:750,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});
-  a.onfinish=()=>{base.style.background=bg;a.cancel();if(waveA===a)waveA=null};
+  a.onfinish=()=>{base.style.background=bg;lastBg=bg;a.cancel();if(waveA===a)waveA=null;relight()};
 };
 /* settore consigliato da evidenziare: prima freccetta della chiusura, o il bersaglio del giro */
 const aimOf=()=>{
@@ -726,8 +859,10 @@ const drawMarks=()=>{
   let ds=game.turn,op=1;
   if(!ds.length&&game.last){ds=game.last.darts;op=fresh?1:.5}
   const t=aimOf();
+  document.querySelectorAll('#leds .led,#board text[data-n]').forEach(l=>{const n=+l.dataset.n;l.classList.toggle('want',!!t&&t.n===n);l.classList.toggle('got',!!fresh&&fresh.n===n)});
+  const own=ds===game.turn?game.cur:game.last?.pi??game.cur,fc=COL[own%8],fc2=COL2[own%8];
   document.querySelectorAll('#rays .ray').forEach(r=>{r.classList.remove('flash');r.classList.toggle('aimray',!!t&&+r.dataset.n===t.n)});
-  let out=t?segPath(t,'aim'):'';
+  let out=t?segPath(t,'aim'):'',late='';
   ds.forEach((d,i)=>{
     if(d.tot!=null)return;
     let x=d.x,y=d.y;const nw=d===fresh;
@@ -735,18 +870,19 @@ const drawMarks=()=>{
     if(nw&&d.n){
       out+=segPath(d,'hit');
       if(d.n!==25){const r=document.querySelector(`#rays .ray[data-n="${d.n}"]`);if(r){r.classList.remove('aimray');void r.getBoundingClientRect();r.classList.add('flash')}}
-      if(d.m>1)out+=`<circle class="shock" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
+      const pts=val(d);if(game.c.mode!=='atc'&&pts)late+=`<g transform="translate(${x.toFixed(1)} ${(y-14).toFixed(1)})"><text class="pop" text-anchor="middle" font-weight="900" font-size="${d.m>1?46:32}">${pts}</text></g>`;
+      out+=`<circle class="shock" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
     }
     out+=`<g class="dart ${nw?'new':''}" opacity="${op}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
-      <path d="M0 0L44 58" stroke="#000" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" filter="url(#soft)"/>
-      <g class="fly"><g class="wob"><g transform="rotate(38)">
+      <path d="M0 0L54 72" stroke="#000" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" filter="url(#soft)"/>
+      <g class="fly"><g class="wob"><g transform="rotate(38) scale(1.28)">
         <path d="M0 0H12" stroke="#dfe3ea" stroke-width="1.8" stroke-linecap="round"/>
         <rect x="11" y="-3.2" width="21" height="6.4" rx="2.4" fill="url(#brl)"/><path d="M16 -3V3M20 -3V3M24 -3V3M28 -3V3" stroke="#23272e" stroke-width=".8"/>
         <path d="M32 0H44" stroke="#14161b" stroke-width="3"/>
-        <path d="M40 0L48 -11H63L59 0L63 11H48Z" fill="#fff" stroke="#14161b" stroke-width="1.2" stroke-linejoin="round"/><path d="M41 0H59" stroke="#14161b" stroke-width="1"/>
+        <path d="M40 0L48 -11H63L59 0L63 11H48Z" fill="${fc}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M50 -10L55 -1H60L63 -10ZM50 10L55 1H60L63 10Z" fill="${fc2}"/><path d="M41 0H59" stroke="#fff" stroke-width="1.2"/>
       </g></g></g></g>`;
   });
-  g.innerHTML=out;
+  g.innerHTML=out+late;
 };
 $('#nums').innerHTML=Array.from({length:20},(_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('');
 
@@ -763,7 +899,7 @@ const avg=p=>{if(!p.thrown)return '–';const cur=game&&!game.over&&P()===p&&!ga
 const renderScores=()=>{
   const c=game.c,on=i=>i===game.cur&&!game.over;
   if(c.mode==='cricket'){
-    const head=game.ps.map((p,i)=>`<th class="${on(i)?'on':''}" style="--c:${COL[i%8]}">${esc(p.name)}</th>`).join('');
+    const head=game.ps.map((p,i)=>`<th class="${on(i)?'on':''}" style="--c:${COL[i%8]};--c2:${COL2[i%8]}">${esc(p.name)}</th>`).join('');
     const rows=CR.map(n=>`<tr class="${game.ps.every(p=>p.marks[n]>=3)?'dead':''}"><td class="n">${n===25?'Bull':n}</td>${game.ps.map(p=>`<td>${mk(p.marks[n])}</td>`).join('')}</tr>`).join('');
     const mpr=game.ps.map(p=>`<td class="st">${p.thrown?(p.mk/p.thrown*3).toFixed(2):'–'}</td>`).join('');
     return `<div class="crw scroll"><table class="cr"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}<tr class="pts"><td class="st">Punti</td>${game.ps.map(p=>`<td>${p.pts}</td>`).join('')}</tr><tr><td class="st">Media</td>${mpr}</tr></tbody></table></div>`;
@@ -771,7 +907,7 @@ const renderScores=()=>{
   const n=game.ps.length;
   return Array.from({length:n-1},(_,k)=>{
     const i=(game.cur+1+k)%n,p=game.ps[i],f=face(p);
-    return `<div class="opp" style="--c:${COL[i%8]}"><div class="nm">${esc(p.name)}${p.cpu?`<span>livello ${esc((LV[p.lvl]?.n||'').toLowerCase())}</span>`:''}</div><div class="n">${f.big}</div><div class="st">${f.st}</div></div>`;
+    return `<div class="opp" style="--c:${COL[i%8]};--c2:${COL2[i%8]}"><div class="nm">${esc(p.name)}${p.cpu?`<span>livello ${esc((LV[p.lvl]?.n||'').toLowerCase())}</span>`:''}</div><div class="n">${f.big}</div><div class="st">${f.st}</div></div>`;
   }).join('');
 };
 /* numero grande e statistiche di un giocatore */
@@ -799,6 +935,7 @@ const bigNum=(v,who)=>{
   const from=shown;shown={v,who};cancelAnimationFrame(tw);
   fit(el,v,W,innerWidth>=900?Math.min(innerHeight*.44,460):Math.min(innerHeight*.17,170));
   if(calm.matches||!from||from.who!==who||typeof v!=='number'||typeof from.v!=='number'||from.v===v||String(from.v).length!==String(v).length){el.textContent=v;return}
+  const dl=$('#delta'),df=v-from.v;dl.textContent=(df>0?'+':'−')+Math.abs(df);dl.className='';void dl.offsetWidth;dl.className='go';
   const t0=performance.now(),step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/420)),e=1-(1-k)**3;el.textContent=Math.round(from.v+(v-from.v)*e);if(k<1)tw=requestAnimationFrame(step)};
   step(t0);
 };
@@ -809,6 +946,8 @@ const renderTurn=()=>{
   const sum=game.turn.reduce((s,d)=>s+val(d),0);
   const f=face(p);
   $('#who').innerHTML=`<b>${esc(p.name)}</b><span>${p.cpu?(game.over?'':'sta tirando, livello ')+esc((LV[p.lvl]?.n||'').toLowerCase()):game.over?'':'tocca a te'}</span>`;
+  const lg=(c.mode==='x01'||c.mode==='score')&&p.log?.length>1?p.log:null,mx=lg?Math.max(60,...lg):1;
+  $('#trend').innerHTML=lg?`<div class="tl">Ultimi turni</div><div class="tb">${lg.map((v,i)=>`<i class="${v>=100?'ton':''} ${i===lg.length-1?'now':''}" style="--h:${(v/mx).toFixed(3)}"><b>${v}</b></i>`).join('')}</div>`:'';
   bigNum(f.big,game.cur);
   $('#meSt').innerHTML=(f.bar!=null?`<div class="bar"><i style="width:${f.bar.toFixed(0)}%"></i></div>`:'')+`<div class="st">${f.st}</div>`;
   $('#turn').innerHTML=`${sl.join('')}<div class="slot sum ${game.bust?'b':''}">${game.bust?'Sballato':sum}</div>`;
@@ -857,7 +996,7 @@ const renderOver=()=>{
 const render=()=>{
   $('#play').hidden=screen!=='play';$('#setup').hidden=screen!=='setup';
   document.body.dataset.screen=screen;
-  if(screen==='setup'){flood('#f4f2ed');renderSetup();$('#ov').hidden=true}
+  if(screen==='setup'){bits=[];flood('#f4f2ed');renderSetup();$('#ov').hidden=true}
   else if(game)renderPlay();
   save();schedule();remState();
 };
@@ -874,7 +1013,7 @@ const renderSetup=()=>{
   else if(d.mode==='score')o=`<div class="lbl">Numero di round</div><div class="seg">${[5,10,15,20].map(v=>`<button data-rounds="${v}" aria-pressed="${d.rounds===v}">${v}</button>`).join('')}</div>`;
   else o=`<p class="note">Tre segni chiudono un numero. Se lo colpisci ancora fai punti finché l'avversario non lo chiude. Vince chi chiude tutto con almeno gli stessi punti.</p>`;
   $('#opts').innerHTML=o;
-  $('#plist').innerHTML=d.players.map((p,i)=>`<div class="prow" style="--c:${COL[i%8]}">
+  $('#plist').innerHTML=d.players.map((p,i)=>`<div class="prow" style="--c:${COL[i%8]};--c2:${COL2[i%8]}">
     <div class="pline"><span class="av">${i+1}</span>
     <input id="pn${i}" data-i="${i}" value="${esc(p.name)}" maxlength="20" aria-label="Nome giocatore ${i+1}">
     <span class="tag">${p.cpu?'CPU':'Umano'}</span>
@@ -946,6 +1085,9 @@ $('#tPad').onclick=()=>{inMode='pad';camStop?.();render()};
 $('#undo').onclick=undo;
 $('#endTurn').onclick=finishTurn;
 $('#newBtn').onclick=openSetup;
+const drawMute=()=>{const b=$('#muteBtn');b.setAttribute('aria-pressed',!mute);b.title=mute?'Suoni spenti':'Suoni accesi';b.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/>${mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 9a4.5 4.5 0 0 1 0 6M19.5 6.5a8.5 8.5 0 0 1 0 11"/>'}</svg>`};
+$('#muteBtn').onclick=()=>{mute=!mute;try{localStorage.setItem('freccette.mute',mute?'1':'0')}catch(e){}drawMute();if(!mute)snd('lock')};
+drawMute();
 $('#ovBox').addEventListener('click',e=>{
   const id=e.target.closest('button')?.id;
   if(id==='again'){game=newGame(cfg,game.first+1);hist=[];render()}
@@ -1020,7 +1162,7 @@ const tipOf=pix=>{
   pix.forEach(([x,y],i)=>{if(atLo?ts[i]<lo+1.5:ts[i]>hi-1.5){sx+=x;sy+=y;k++}});
   return [sx/k,sy/k];
 };
-window.__cam={solveH,inv3,ap,analyze,tipOf,cam};
+window.__cam={solveH,inv3,ap,analyze,tipOf,cam,setCalib:()=>setCalib()};
 
 const camMsg=t=>{cam.msg=t;$('#camMsg').textContent=t};
 const say=t=>{if(!cam.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}catch(e){}};
@@ -1034,7 +1176,7 @@ const setCalib=()=>{
   cam.Hi=inv3(cam.H);
   const s=W/cam.w,m=new Uint8Array(cam.w*cam.h);let n=0;
   for(let y=0;y<cam.h;y++)for(let x=0;x<cam.w;x++){const [bx,by]=ap(cam.H,(x+.5)*s,(y+.5)*s);if(Math.hypot(bx,by)<182){m[y*cam.w+x]=1;n++}}
-  cam.mask=m;cam.maskN=n;cam.ref=cam.base=cam.prev=null;cam.takeout=false;
+  cam.mask=m;cam.maskN=n;cam.ref=cam.base=cam.prev=null;cam.takeout=false;cam.cnt=0;cam.lost=0;
 };
 const drawOv=()=>{
   const W=ovc.width,Hh=ovc.height;oc.clearRect(0,0,W,Hh);if(!W)return;
@@ -1246,17 +1388,37 @@ const autoCalib=()=>{
   cam.calib=false;$('.cam').classList.remove('cal');saveCam();setCalib();drawOv();
   return true;
 };
+const locked=()=>{camMsg('Bersaglio agganciato: tira!');snd('lock');say('bersaglio agganciato');lockView(true)};
+/* stato visibile sul video e, dal telefono, anche sul PC */
+const lockView=ok=>{
+  cam.ok=ok;$('.cam').classList.toggle('found',ok);
+  $('#lock').textContent=!cam.stream?'':ok?'Agganciato':'Cerco il bersaglio';
+  if(rem.role==='cam'&&rem.conn?.open)try{rem.conn.send({t:'cal',ok})}catch(e){}
+};
+/* controllo continuo a bersaglio vuoto: se il telefono si e' mosso, anche poco, riaggancia da solo */
+const watch=()=>{
+  if(!cam.stream||!cam.H||cam.calib||cam.takeout||cam.cnt||cam.stable<3||!vid.videoWidth)return;
+  const w=640,h=Math.round(w*vid.videoHeight/vid.videoWidth);acv.width=w;acv.height=h;acx.drawImage(vid,0,0,w,h);
+  const res=autoCalibFrom(colorMap(acx.getImageData(0,0,w,h).data,w,h),w,h);
+  if(!res){if(cam.ok&&++cam.lost>=3){lockView(false);autoLoop(false)}return}
+  cam.lost=0;
+  const Hi=inv3(res.H);let off=0;BP.forEach(([bx,by],i)=>{const [x,y]=ap(Hi,bx,by);off=Math.max(off,Math.hypot(x-cam.pts[i][0]*w,y-cam.pts[i][1]*h))});
+  if(off>3){cam.pts=BP.map(([bx,by])=>{const [x,y]=ap(Hi,bx,by);return [x/w,y/h]});saveCam();setCalib();drawOv();locked()}
+  else if(!cam.ok)locked();
+};
 const autoLoop=(first)=>{
   clearTimeout(cam.autoT);
   if(!cam.stream)return;
-  if(autoCalib()){camMsg('Taratura automatica fatta: controlla che le linee coincidano con il bersaglio, poi tira.');return}
+  if(autoCalib()){locked();return}
   if(first&&cam.pts.length===4&&!cam.H){setCalib();drawOv()}
-  camMsg(cam.H?'Non trovo il bersaglio da solo: uso la taratura salvata. Riprovo…':'Cerco il bersaglio… Inquadralo tutto, con il 20 in alto e buona luce.');
-  cam.autoT=setTimeout(()=>autoLoop(false),2000);
+  lockView(false);
+  camMsg(cam.H?'Uso l’ultima posizione salvata e continuo a cercare il bersaglio.':'Cerco il bersaglio… Inquadralo tutto, con il 20 in alto e buona luce.');
+  cam.autoT=setTimeout(()=>autoLoop(false),900);
 };
 window.__cam.autoCalibFrom=autoCalibFrom;window.__cam.colorMap=colorMap;window.__cam.autoCalib=autoCalib;
 
 const thrOf=()=>12+(10-cam.sens)*4;
+const clean=g=>{cam.takeout=cam.hand=false;cam.cnt=0;cam.ref=cam.base=g;cam.tip=null;camMsg('Pronto: tira.')};
 const tick=()=>{
   if(!vid.videoWidth||!cam.mask||cam.calib)return;
   cx.drawImage(vid,0,0,cam.w,cam.h);
@@ -1266,12 +1428,15 @@ const tick=()=>{
   if(!cam.ref){cam.ref=cam.base=cam.prev=g;cam.stable=0;camMsg('Pronto: tira.');return}
   let mv=0;const p=cam.prev;for(let i=0;i<n;i++)if(m[i]&&Math.abs(g[i]-p[i])>thr)mv++;
   cam.prev=g;
+  if(cam.takeout&&mv>cam.maskN*.03)cam.hand=true;
   if(mv>cam.maskN*.002+4){cam.stable=0;return}
   if(++cam.stable<3)return;
   const minD=Math.max(8,cam.maskN*.0006),maxD=cam.maskN*.08;
   if(cam.takeout){
     const r=analyze(cam.base,g,m,cam.w,cam.h,thr);cam.diff=r.diff;
-    if(r.total<minD){cam.takeout=false;cam.ref=cam.base=g;camMsg('Pronto: tira.');cam.tip=null}
+    if(r.total<minD){clean(g)}
+    /* una mano e' passata e poi tutto e' fermo da 4 secondi: il bersaglio e' vuoto anche se e' cambiata la luce */
+    else if(cam.hand&&cam.stable>28)clean(g);
     else camMsg('Togli le freccette dal bersaglio.');
     if(cam.dbg)drawOv();return;
   }
@@ -1281,10 +1446,10 @@ const tick=()=>{
   if(r.total>maxD){
     cam.base=g;
     /* il telefono potrebbe essersi spostato: provo a rifare la taratura da solo */
-    if(autoCalib()){camMsg('Il telefono si è spostato: taratura rifatta da sola.');return}
+    if(!cam.cnt&&autoCalib()){camMsg('Il telefono si è spostato: bersaglio riagganciato.');lockView(true);return}
     camMsg('Cambiamento grande ignorato (qualcuno davanti o luce cambiata).');drawOv();return;
   }
-  const remote=rem.role==='cam';
+  const remote=rem.role==='cam';cam.cnt++;
   if(remote?!(rem.conn?.open&&rem.human):(!game||game.over||P().cpu)){drawOv();return}
   const s=vid.videoWidth/cam.w,[tx,ty]=tipOf(r.best),vx=(tx+.5)*s,vy=(ty+.5)*s,[bx,by]=ap(cam.H,vx,vy);
   const dart=hitAt(bx,by);dart.cam=1;cam.tip=[vx,vy];
@@ -1299,7 +1464,9 @@ const tick=()=>{
   drawOv();
 };
 const camStart=async()=>{
-  if(cam.stream)return;
+  if(cam.stream||cam.busy)return;cam.busy=true;try{await camOpen()}finally{cam.busy=false}
+};
+const camOpen=async()=>{
   if(!navigator.mediaDevices?.getUserMedia){camMsg('Questo browser non dà accesso alla videocamera.');return}
   camMsg('Avvio videocamera…');
   try{cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
@@ -1311,28 +1478,41 @@ const camStart=async()=>{
   try{cam.wl=await navigator.wakeLock?.request('screen')}catch(e){}
   drawOv();clearInterval(cam.timer);cam.timer=setInterval(tick,140);renderCam();
   /* aspetto che arrivi un'immagine vera, poi taro da solo */
-  camMsg('Cerco il bersaglio…');cam.autoT=setTimeout(()=>autoLoop(true),700);
+  lockView(false);camMsg('Cerco il bersaglio…');cam.autoT=setTimeout(()=>autoLoop(true),500);
+  clearInterval(cam.watchT);cam.watchT=setInterval(watch,4000);
 };
 const camStop=()=>{
-  clearInterval(cam.timer);clearTimeout(cam.autoT);cam.timer=null;cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;
-  try{cam.wl?.release?.()}catch(e){}cam.wl=null;vid.srcObject=null;cam.calib=false;renderCam();
+  clearInterval(cam.timer);clearInterval(cam.watchT);clearTimeout(cam.autoT);cam.timer=null;cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;
+  try{cam.wl?.release?.()}catch(e){}cam.wl=null;vid.srcObject=null;cam.calib=false;cam.H=null;cam.mask=null;renderCam();
 };
 const renderCam=()=>{
   camView();
   $('#calib').disabled=$('#bgReset').disabled=$('#calibM').disabled=!cam.stream;
   $('#voice').checked=cam.voice;$('#dbg').checked=cam.dbg;$('#sens').value=cam.sens;
 };
-$('#camStart').onclick=()=>{if(rem.role==='cam')remStop();camStop()};
-$('#localBtn').onclick=()=>camStart();
-$('#calib').onclick=()=>{camMsg('Cerco il bersaglio…');setTimeout(()=>{if(autoCalib())camMsg('Taratura automatica fatta: controlla che le linee coincidano con il bersaglio, poi tira.');else autoLoop(false)},50)};
+$('#camStart').onclick=()=>{ls(ROLE,null);if(rem.role==='cam')remStop();camStop()};
+$('#localBtn').onclick=()=>{ls(ROLE,'local');camStart()};
+$('#calib').onclick=()=>{camMsg('Cerco il bersaglio…');setTimeout(()=>{if(autoCalib())locked();else autoLoop(false)},50)};
 $('#calibM').onclick=()=>{clearTimeout(cam.autoT);startCalib()};
 $('#bgReset').onclick=()=>{cam.ref=cam.base=cam.prev=null;cam.takeout=false;cam.tip=null;drawOv()};
 $('#voice').onchange=e=>{cam.voice=e.target.checked;saveCam();if(cam.voice)say('voce attiva')};
 $('#dbg').onchange=e=>{cam.dbg=e.target.checked;drawOv()};
 $('#sens').oninput=e=>{cam.sens=+e.target.value;saveCam()};
-$('#tCam').onclick=()=>{inMode='cam';render();renderCam()};
+$('#tCam').onclick=()=>{inMode='cam';render();renderCam();resume()};
+/* riparte da solo com'era l'ultima volta: videocamera, PC o telefono collegato */
+const resume=()=>{
+  if(rem.role||cam.stream||inMode!=='cam')return;
+  const r=ls(ROLE);
+  if(r==='local')camStart();else if(r==='host')host();else if(r==='cam'&&ls('freccette.join')){$('#joinCode').value=ls('freccette.join');join()}
+};
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||!cam.stream)return;
+  if(cam.stream.getTracks().some(t=>t.readyState==='ended')){cam.stream=null;camStart();return}
+  vid.play().catch(()=>{});try{cam.wl=await navigator.wakeLock?.request('screen')}catch(e){}
+});
 /* ---------- telefono + PC (fino a 2 videocamere) ---------- */
 const rem={role:null,peer:null,conn:null,conns:[],code:'',human:false,tid:-1,last:'',name:'',slot:0,tries:0,retryT:null};
+const ROLE='freccette.role';
 const qs=new URLSearchParams(location.search);
 const peerOpts=()=>qs.get('peerhost')?{host:qs.get('peerhost'),port:+qs.get('peerport')||9000,path:'/',secure:false}:{};
 const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
@@ -1365,10 +1545,10 @@ const host=async()=>{
   let code=ls('freccette.code');
   if(!code){code=Array.from({length:5},()=>AL[Math.floor(Math.random()*AL.length)]).join('');ls('freccette.code',code)}
   if(cam.stream)camStop();
-  rem.role='host';rem.code=code;rem.conns=[];
+  rem.role='host';ls(ROLE,'host');rem.code=code;rem.conns=[];
   const peer=rem.peer=new Peer('frc-'+code,peerOpts());
   remMsg('Preparo il codice…');renderRem();
-  peer.on('open',()=>{rem.tries=0;remMsg('Su ogni telefono: scheda Videocamera, "Questo è un telefono-videocamera", scrivi il codice. Puoi collegarne due.');renderRem()});
+  peer.on('open',()=>{rem.tries=0;remMsg('Puoi collegare due telefoni per più precisione.');renderRem()});
   peer.on('error',e=>{
     if(e.type==='unavailable-id'){
       /* dopo un ricaricamento il server tiene il vecchio codice per qualche secondo */
@@ -1378,12 +1558,12 @@ const host=async()=>{
   });
   peer.on('disconnected',()=>setTimeout(()=>{if(rem.peer===peer&&!peer.destroyed)peer.reconnect()},2000));
   peer.on('connection',c=>{
-    rem.conns=liveConns();
+    c.at=Date.now();rem.conns=rem.conns.filter(x=>x.open||Date.now()-x.at<8000);
     /* al massimo 2 videocamere: un telefono che si ricollega prende il posto del collegamento più vecchio */
-    if(rem.conns.length>=2){const old=rem.conns.shift();try{old.close()}catch(e){}}
+    if(rem.conns.length>=2){const i=Math.max(0,rem.conns.findIndex(x=>!x.open)),[old]=rem.conns.splice(i,1);try{old.close()}catch(e){}}
     rem.conns.push(c);
     c.on('open',()=>{
-      try{c.send({t:'hello',slot:rem.conns.indexOf(c)+1});c.send(stateMsg())}catch(e){}
+      try{c.send({t:'hello',slot:liveConns().indexOf(c)+1});c.send(stateMsg())}catch(e){}
       remMsg(liveConns().length>1?'Due videocamere collegate: le letture vengono unite per più precisione.':'Videocamera collegata: gioca! Puoi collegarne una seconda con lo stesso codice.');
       renderRem();
     });
@@ -1410,6 +1590,7 @@ const fuse=(a,b)=>{
   const f=hitAt((a.x+b.x)/2,(a.y+b.y)/2);f.cam=2;return f;
 };
 const onHostData=(m,c)=>{
+  if(m?.t==='cal'){c.cal=!!m.ok;renderRem();return}
   if(!m||m.t!=='dart'||!game||game.over||P().cpu)return;
   const d={n:Math.round(+m.n),m:Math.round(+m.m),cam:1};
   if(!(d.n===0||d.n===25||(d.n>=1&&d.n<=20))||!(d.m>=0&&d.m<=3)||(d.n===25&&d.m>2))return;
@@ -1429,7 +1610,7 @@ const join=async()=>{
   try{await loadPeer()}catch(e){remMsg('Non riesco a caricare il collegamento: serve internet.');return}
   ls('freccette.join',code);clearTimeout(rem.retryT);
   if(rem.role==='host')remStop();
-  rem.role='cam';rem.code=code;rem.tid=-1;rem.human=false;rem.slot=0;
+  rem.role='cam';ls(ROLE,'cam');rem.code=code;rem.tid=-1;rem.human=false;rem.slot=0;
   if(!rem.peer||rem.peer.destroyed){
     const peer=rem.peer=new Peer(undefined,peerOpts());
     peer.on('error',e=>{
@@ -1450,13 +1631,15 @@ const connect=()=>{
   const c=rem.conn=rem.peer.connect('frc-'+rem.code,{reliable:true});
   if(!c){retry();return}
   remMsg('Collegamento al PC…');renderRem();
+  /* se non si apre entro 6 secondi riprovo da solo */
+  setTimeout(()=>{if(rem.conn===c&&!c.open){remMsg('Il PC non risponde ancora, riprovo…');connect()}},6000);
   c.on('open',()=>{remMsg('Collegato al PC.');renderRem();if(!cam.stream)camStart()});
   c.on('data',onCamData);
   c.on('close',()=>{if(rem.conn===c){rem.conn=null;rem.human=false;remMsg('PC scollegato, riprovo…');renderRem();retry()}});
 };
 const onCamData=m=>{
   if(!m)return;
-  if(m.t==='hello'){rem.slot=+m.slot||0;renderRem()}
+  if(m.t==='hello'){rem.slot=+m.slot||0;renderRem();lockView(!!cam.ok)}
   else if(m.t==='state'){
     const tid=+m.tid||0;
     if(rem.tid>=0&&tid>rem.tid)cam.takeout=true;
@@ -1465,15 +1648,25 @@ const onCamData=m=>{
     renderRem();
   }else if(m.t==='ack')$('#camLast').textContent=String(m.label||'');
 };
+let qrFor='';
+const drawQr=async()=>{
+  if(qrFor===rem.code)return;const code=qrFor=rem.code,box=$('#qr');
+  try{
+    if(!window.qrcode)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='qrcode.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+    const q=window.qrcode(0,'M');q.addData(location.origin+location.pathname+'?pc='+code);q.make();
+    const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+    box.innerHTML=`<svg viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="Codice da inquadrare con il telefono"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" fill="#fff"/><path d="${d}" fill="#0d0f13"/></svg>`;
+  }catch(e){box.innerHTML='';$('#qrT').textContent='Sul telefono: scheda Videocamera, poi scrivi questo codice.'}
+};
 const renderRem=()=>{
   const r=rem.role,n=liveConns().length,on=r==='host'?n>0:!!rem.conn?.open;
   $('#camWrap').classList.toggle('is-host',r==='host');
   document.body.classList.toggle('remote-cam',r==='cam');
   $('#remOn').hidden=!r;$('#remBox').hidden=!r&&!$('#remMsg').textContent;
   $('#remCode').textContent=r==='host'?rem.code:'';
-  $('#remCode').hidden=r!=='host';
+  $('.pair').hidden=r!=='host';$('#remBox').classList.toggle('linked',r==='host'&&n>0);if(r==='host')drawQr();
   $('#camDots').hidden=r!=='host';
-  $('#camDots').innerHTML=[1,2].map(i=>`<span class="${i<=n?'on':''}">Videocamera ${i}</span>`).join('');
+  $('#camDots').innerHTML=[1,2].map(i=>`<span class="${i<=n?(liveConns()[i-1].cal?'on':'seek'):''}">Videocamera ${i}${i<=n?(liveConns()[i-1].cal?': pronta':': cerca il bersaglio'):''}</span>`).join('');
   $('#remState').textContent=r==='host'?(n>1?'2 videocamere collegate':n?'1 videocamera collegata':'In attesa delle videocamere'):r==='cam'?(on?`Videocamera${rem.slot?' '+rem.slot:''} · PC ${rem.code}`:'Non collegato'):'';
   $('#remState').className=on?'ok':'';
   if(!$('#joinCode').value)$('#joinCode').value=ls('freccette.join')||'';
@@ -1481,7 +1674,7 @@ const renderRem=()=>{
 };
 $('#hostBtn').onclick=host;
 $('#joinBtn').onclick=join;
-$('#remStop').onclick=remStop;
+$('#remStop').onclick=()=>{ls(ROLE,null);remStop()};
 $('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
 renderRem();
 
@@ -1498,6 +1691,10 @@ const start=data=>{
   hist=s?.hist||[];inMode=s?.inMode||'board';
   screen=s?.screen==='setup'?'play':(s?.screen||'play');
   drawBoard();render();
+  /* aperta dal codice inquadrato: questo telefono si collega subito a quel PC */
+  const pc=(qs.get('pc')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(pc){qs.delete('pc');try{history.replaceState(null,'',location.pathname+(qs.size?'?'+qs:''))}catch(e){}ls('freccette.join',pc);ls(ROLE,'cam');inMode='cam';screen='play';render()}
+  resume();
 };
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.snapshot?.(state);

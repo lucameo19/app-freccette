@@ -16,8 +16,8 @@ Se sbaglia: *Annulla* e tocca il punto giusto sul bersaglio disegnato. La videoc
 
 ## Telefono come videocamera, PC come schermo
 
-1. Sul PC apri la scheda *Videocamera* e premi **Mostra il codice**.
-2. Sul telefono apri la scheda *Videocamera*, scrivi il codice e premi **Collega**. Puoi collegare anche un secondo telefono: le due letture vengono unite.
+1. Sul PC apri la scheda *Videocamera* e premi **Collega il telefono**.
+2. Inquadra il codice QR con la fotocamera del telefono. In alternativa sul telefono apri la scheda *Videocamera*, scrivi il codice e premi **Collega**. Puoi collegare anche un secondo telefono: le due letture vengono unite.
 3. La taratura sul telefono parte da sola; gioca guardando il PC: i tiri letti dal telefono arrivano sul PC, che tiene la partita (anche contro la CPU).
 
 Il collegamento usa [PeerJS](https://peerjs.com) (incluso in `peerjs.min.js`, licenza MIT) e il suo server pubblico gratuito per mettere in contatto i due dispositivi. Telefono e PC devono essere online; passano solo i tiri, non il video.
@@ -29,3 +29,11 @@ Il collegamento usa [PeerJS](https://peerjs.com) (incluso in `peerjs.min.js`, li
 ```bash
 python3 -m http.server 8000
 ```
+
+## Senza premere niente
+
+- Il PC mostra un codice QR: inquadrandolo con il telefono l'app si apre e si collega da sola.
+- La videocamera cerca il bersaglio, lo aggancia e ogni pochi secondi controlla di essere ancora centrata; se il telefono si sposta si corregge da sola quando il bersaglio è vuoto.
+- L'app ricorda se il dispositivo è il PC o la videocamera e alla riapertura riparte da sola.
+
+Il codice QR è disegnato da [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (`qrcode.js`, licenza MIT).
