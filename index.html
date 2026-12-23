@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--f:#de2f18;--ink:#0d0f13;--paper:#f4f2ed;--aim:#ffe500;--fg:#fff;--mute:rgba(255,255,255,.88);--line:rgba(255,255,255,.34);--soft:rgba(8,9,14,.2);--soft2:rgba(8,9,14,.32);--sel:#fff;--selink:var(--ink);--hd:64px;--disp:Anybody,"Arial Narrow",system-ui,sans-serif}
+:root{color-scheme:light;--f:#14213d;--f2:#4cc9ff;--r1:var(--f);--r2:var(--f2);--ink:#0d0f13;--paper:#f4f2ed;--aim:#ffe500;--fg:#fff;--mute:rgba(255,255,255,.88);--line:rgba(255,255,255,.34);--soft:rgba(8,9,14,.2);--soft2:rgba(8,9,14,.32);--sel:#fff;--selink:var(--ink);--hd:64px;--disp:Anybody,"Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%;background:var(--ink)}
@@ -90,7 +90,7 @@ body[data-screen=setup] .tabs,body[data-screen=setup] #newBtn{display:none}
 #boardWrap{position:relative}
 #board{display:block;width:100%;aspect-ratio:1;overflow:visible;touch-action:manipulation;cursor:crosshair;user-select:none;-webkit-user-select:none}
 #board text{font-family:Anybody,sans-serif}
-#board .fc{fill:var(--f);transition:fill .5s}
+#board .fc{fill:var(--r1);transition:fill .5s}
 @media(hover:hover){#board .seg:hover{fill:#9aa1ad}}
 .busy #board,.busy .pad{pointer-events:none}
 #board .aim{fill:var(--aim);stroke:var(--ink);stroke-width:1.5}
@@ -316,7 +316,7 @@ body:has(#ov:not([hidden])) :is(.play,.top){visibility:hidden}
 #beam{position:absolute;left:0;top:0;width:0;height:0}
 #beam b{position:absolute;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 9deg,transparent 9deg 36deg);-webkit-mask:radial-gradient(#000,transparent 46%);mask:radial-gradient(#000,transparent 46%)}
 body[data-screen=setup] #beam{display:none}
-#board .fc2{fill:var(--f2);transition:fill .5s}
+#board .fc2{fill:var(--r2);transition:fill .5s}
 #board .led{fill:var(--f2);opacity:.75;transition:fill .3s}
 #board .led.got{fill:#fff;opacity:1}
 #board .led.want{fill:var(--aim);opacity:1}
@@ -380,6 +380,12 @@ body[data-screen=setup] #beam{display:none}
 @keyframes led{50%{opacity:.2}}
 @keyframes scan{to{top:100%}}
 @keyframes grow{from{transform:scaleY(.2)}}
+:root[data-rings=luce]{--r1:var(--f2);--r2:color-mix(in srgb,var(--f) 72%,var(--f2))}
+.pals{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+.pals button{display:grid;gap:8px;padding:10px;text-align:left;font-size:15px;min-height:0}
+.pals i{display:flex;height:30px;border-radius:2px;overflow:hidden}
+.pals i u{flex:1;border-bottom:8px solid var(--l);background:var(--k)}
+#palBox{margin:22px 0}.hbtn{grid-column:-2/-1}#palBox h2{font-size:24px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -501,6 +507,7 @@ body[data-screen=setup] #beam{display:none}
       <button id="addH">+ Giocatore</button>
       <button id="addC">+ CPU</button>
     </div>
+    <div id="palBox"><h2>Colori</h2><div class="pals" id="pals"></div></div>
   </div>
   </div>
   <div class="gobar"><div id="sum"></div><button class="primary" id="go">Inizia partita</button></div>
@@ -594,8 +601,20 @@ const newGame=(c,first=0)=>{
 const P=()=>game.ps[game.cur];
 const fx=(t,k='')=>{const e=document.getElementById('fx');if(!e)return;e.className='';e.firstChild.textContent=t;void e.offsetWidth;e.className='show '+k};
 /* ogni giocatore ha il suo colore: testo bianco leggibile su tutti */
-const COL=['#d92a12','#1f3df2','#007d4f','#cc1470','#00748c','#7030e8','#a05600','#3d4654'];
-const COL2=['#ff9a1f','#1fc4ff','#3be27a','#ff86c0','#3df0dc','#d583ff','#ffcb3d','#a9bdd3'];
+/* combinazioni di colori: c = fondo di ogni giocatore, l = la sua luce; dark = anelli del bersaglio fatti di luce */
+const PALS={
+  notte:{n:'Notte',dark:1,c:['#14213d','#2b1836','#10302f','#33201a','#1b2a22','#22204a','#312a14','#23272e'],l:['#4cc9ff','#ff5d8f','#2ff5c0','#ff9150','#b6f24a','#9d8cff','#ffd24a','#c9d6e6']},
+  oro:{n:'Petrolio e oro',dark:1,c:['#0a4650','#5c1530','#20407a','#6a3410','#2c5230','#4a2a66','#5a4a12','#3a434c'],l:['#f3bd55','#ffab8f','#9ed2ff','#ffc987','#d3e88a','#e3b9ff','#ffe27a','#d5dfe8']},
+  viola:{n:'Viola e turchese',dark:0,c:['#5a24d6','#00697a','#b01470','#1f4fd6','#8a3300','#0a6b46','#8c1d3f','#444a5c'],l:['#ff7ad9','#3ff5dc','#ffb27a','#7fe0ff','#ffd166','#9dff9a','#ff9fb0','#c3cbe0']},
+  pub:{n:'Verde e bordeaux',dark:1,c:['#0c4a36','#74142a','#1d3f66','#6b4310','#4b2a58','#0f5560','#5c3426','#3c4540'],l:['#ffdf9a','#ffc0a0','#bfe0ff','#ffd873','#ecc2ff','#a5f0e6','#ffc7ac','#dbe6dd']},
+  fuoco:{n:'Rosso e blu',dark:0,c:['#d92a12','#1f3df2','#007d4f','#cc1470','#00748c','#7030e8','#a05600','#3d4654'],l:['#ff9a1f','#1fc4ff','#3be27a','#ff86c0','#3df0dc','#d583ff','#ffcb3d','#a9bdd3']}
+};
+const COL=[],COL2=[];let pal='notte';
+const setPal=k=>{
+  pal=PALS[k]?k:'notte';const q=PALS[pal];COL.splice(0,8,...q.c);COL2.splice(0,8,...q.l);
+  document.documentElement.dataset.rings=q.dark?'luce':'pieno';
+};
+{let k=null;try{k=localStorage.getItem('freccette.pal')}catch(e){}setPal(k)}
 const col2=c=>COL2[COL.indexOf(c)]||'#fff';
 let fresh=null;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -1021,6 +1040,7 @@ const renderSetup=()=>{
     ${p.cpu?`<div class="lvls" role="group" aria-label="Difficoltà">${LV.map((l,k)=>`<button data-lvl="${i}:${k}" aria-pressed="${(p.lvl??1)===k}">${l.n}</button>`).join('')}</div>`:''}
   </div>`).join('');
   const who=d.players.map(p=>esc(p.name||'?')+(p.cpu?` (${LV[p.lvl]?.n||''})`:'')).join(' contro ');
+  $('#pals').innerHTML=Object.entries(PALS).map(([k,q])=>`<button data-pal="${k}" aria-pressed="${k===pal}"><i>${[0,1,2,3].map(i=>`<u style="--k:${q.c[i]};--l:${q.l[i]}"></u>`).join('')}</i>${q.n}</button>`).join('');
   $('.gobar').style.setProperty('--go',COL[0]);
   $('#sum').innerHTML=`<b>${d.mode==='x01'?d.start+(d.dbl?', chiusura su doppia':''):MODES[d.mode].n}${d.mode==='score'?', '+d.rounds+' round':''}</b><span>${who}</span>`;
   $('#addH').disabled=$('#addC').disabled=d.players.length>=8;
@@ -1044,6 +1064,7 @@ $('#setup').addEventListener('click',e=>{
     d.players.forEach((p,i)=>{p.name=p.name.trim()||(p.cpu?'CPU':'Giocatore '+(i+1))});
     cfg=JSON.parse(JSON.stringify(d));game=newGame(cfg);hist=[];screen='play';render();scrollTo(0,0);return;
   }
+  else if(b.dataset.pal){setPal(b.dataset.pal);try{localStorage.setItem('freccette.pal',pal)}catch(e){}}
   else if(b.id==='cancel'){screen='play';render();return}
   else return;
   renderSetup();
